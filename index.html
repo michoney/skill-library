@@ -92,6 +92,24 @@ h1 {text-align:center;font-size:1.6em;margin-bottom:3px;background:linear-gradie
   .skill-grid{grid-template-columns:1fr}
   .sidebar h3:first-child{margin-top:4px}
 }
+.blender-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.blender-grid .skill-card {min-width:0;padding:15px;display:flex;flex-direction:column}
+.blender-grid .skill-name {font-size:1em;overflow-wrap:anywhere}
+.blender-grid .skill-desc {font-size:.88em;line-height:1.6;color:#b9c4cf;margin:5px 0 12px}
+.blender-grid .skill-actions {margin-top:auto}
+.blender-grid .skill-install {display:block;overflow-wrap:anywhere;font-size:.76em;line-height:1.55;padding:5px 8px}
+.blender-grid .copy-btn {font-size:.78em;padding:4px 10px}
+.blender-links {display:flex;gap:16px;flex-wrap:wrap;padding:12px 0 0;font-size:.85em}
+.blender-links a {color:#79c0ff;text-decoration:none}
+.blender-links a:hover {text-decoration:underline}
+.blender-cover {display:block;border-radius:7px;overflow:hidden;align-self:center}
+.blender-cover img {width:100%;display:block}
+.blender-grid .skill-card.blender-first {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:center}
+.blender-first .blender-cover {grid-area:1/2/5/3}
+@media(max-width:950px){
+  .blender-grid .skill-card.blender-first {display:flex;align-items:stretch}
+  .blender-first .blender-cover {order:-1;margin-bottom:14px}
+}
 </style>
 </head>
 <body>
@@ -132,6 +150,13 @@ h1 {text-align:center;font-size:1.6em;margin-bottom:3px;background:linear-gradie
 </div>
 <script>
 const SKILLS = [
+    {"cat":"Blender","name":"lizi-pbr-skill","desc":"栗子老师的材质 Skill · 白模自动上材质，含 25 张 2K 微结构贴图、4 套 HDRI 和自动 UV。可调车漆、金属、玻璃、皮革和磨损。","owned":true,"pf":"codex","repo":"https://github.com/michoney/lizi-pbr-skill","install":"npx skills add michoney/lizi-pbr-skill --skill lizi-pbr-skill --global -a codex --copy","featured":true,"showcase":true},
+    {"cat":"Blender","name":"build-reference-pbr","desc":"参考图转 PBR · 从表面参考图估算高度、法线、粗糙度和 AO，检查接缝与贴图通道。","owned":true,"pf":"codex","repo":"https://github.com/preslife/reference-pbr-skill/tree/main/skills/build-reference-pbr","install":"npx skills add preslife/reference-pbr-skill --skill build-reference-pbr --global -a codex --copy"},
+    {"cat":"Blender","name":"blender-pbr-materials","desc":"材质接线 · 把贴图接入 Principled BSDF，检查法线方向、色彩空间和透明度。","owned":true,"pf":"codex","repo":"https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-pbr-materials","install":"npx skills add EL4CTEO/blender-skills --skill blender-pbr-materials blender-core --global -a codex --copy"},
+    {"cat":"Blender","name":"blender-retopology-uv","desc":"重拓扑与 UV · 展开和排布 UV 岛，统一纹素密度，减少贴图拉伸。","owned":true,"pf":"codex","repo":"https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-retopology-uv","install":"npx skills add EL4CTEO/blender-skills --skill blender-retopology-uv blender-core --global -a codex --copy"},
+    {"cat":"Blender","name":"blender-texture-baking","desc":"贴图烘焙 · 把高模细节或程序材质烘焙成法线、AO 等贴图，便于导出。","owned":true,"pf":"codex","repo":"https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-texture-baking","install":"npx skills add EL4CTEO/blender-skills --skill blender-texture-baking blender-core --global -a codex --copy"},
+    {"cat":"Blender","name":"blender-lighting-lookdev","desc":"产品布光 · 设置 HDRI、三点布光、棚拍背景和转台，观察不同角度的反光。","owned":true,"pf":"codex","repo":"https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-lighting-lookdev","install":"npx skills add EL4CTEO/blender-skills --skill blender-lighting-lookdev blender-core --global -a codex --copy"},
+    {"cat":"Blender","name":"blender-core","desc":"Blender 运行工具 · 为材质、UV、烘焙和布光技能提供命令行入口，可列出工具并检查环境。","owned":true,"pf":"codex","repo":"https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-core","install":"npx skills add EL4CTEO/blender-skills --skill blender-core --global -a codex --copy"},
     {cat:"AI Agent",name:"hermes-agent",desc:"Hermes Agent 核心配置与部署：工具集成、技能管理、模型路由、多端对话",owned:true,featured:true,pf:"hermes",install:"hermes agent setup"},
     {cat:"AI Agent",name:"openclaw",desc:"OpenClaw AI Agent Gateway：配置启动、token 认证、Windows 计划任务生命周期管理",owned:true,featured:true,pf:"openclaw",install:"openclaw gateway start"},
     {cat:"AI Agent",name:"claude-code",desc:"将编码任务委托给 Claude Code CLI：特性开发、PR 提交、代码审查",owned:true,pf:"claude",install:"skills install claude-code"},
@@ -227,7 +252,24 @@ const SKILLS = [
 
 const PF_LABEL = {all:"全部",hermes:"Hermes",openclaw:"OpenClaw",claude:"Claude",codex:"Codex"};
 let activePlatform = "all";
-let activeCat = null;
+let activeCat = location.hash.toLowerCase() === '#blender' ? 'Blender' : null;
+
+function selectCategory(category) {
+  const leaving = activeCat === 'Blender';
+  activeCat = category;
+  if (activeCat === 'Blender' || leaving) {
+    const url = new URL(location.href);
+    url.hash = activeCat === 'Blender' ? 'blender' : '';
+    history.replaceState(null, '', url);
+    window.scrollTo(0, 0);
+  }
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash.toLowerCase() !== '#blender' && activeCat !== 'Blender') return;
+  activeCat = location.hash.toLowerCase() === '#blender' ? 'Blender' : null;
+  buildCatNav();
+  render();
+});
 
 function copyInstall(cmd, btn) {
   navigator.clipboard.writeText(cmd).then(() => {
@@ -299,7 +341,7 @@ function render() {
     sec.appendChild(prog);
 
     const grid = document.createElement('div');
-    grid.className = 'skill-grid';
+    grid.className = 'skill-grid' + (cat === 'Blender' ? ' blender-grid' : '');
 
     groups[cat].forEach(s => {
       const card = document.createElement('div');
@@ -342,6 +384,37 @@ function render() {
       card.appendChild(name);
       card.appendChild(desc);
       card.appendChild(actions);
+      if (s.repo) {
+        const links = document.createElement('div');
+        links.className = 'blender-links';
+        const addLink = (text, href) => {
+          const a = document.createElement('a');
+          a.textContent = text;
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          links.appendChild(a);
+          return a;
+        };
+        addLink('GitHub 仓库 ↗', s.repo);
+        if (s.showcase) {
+          card.classList.add('blender-first');
+          const gallery = s.repo + '/blob/main/showcase/25-products.png';
+          addLink('25 件实物拼图 ↗', gallery);
+          addLink('原作者 ↗', 'https://github.com/Dalizi2026/lizi-pbr-skill');
+          const preview = document.createElement('a');
+          preview.href = gallery;
+          preview.target = '_blank';
+          preview.rel = 'noopener noreferrer';
+          preview.className = 'blender-cover';
+          const image = document.createElement('img');
+          image.src = 'blender-demo.jpg';
+          image.alt = '无人机、钢笔与水晶杯材质实测，点击查看 25 件实物';
+          preview.appendChild(image);
+          card.appendChild(preview);
+        }
+        card.appendChild(links);
+      }
       grid.appendChild(card);
     });
 
@@ -371,7 +444,7 @@ function buildCatNav() {
   allProg.appendChild(allFill);
   allItem.appendChild(allProg);
   allItem.addEventListener('click', () => {
-    activeCat = null;
+    selectCategory(null);
     document.querySelectorAll('#catNav .nav-item').forEach(el => el.classList.remove('active'));
     allItem.classList.add('active');
     render();
@@ -397,9 +470,9 @@ function buildCatNav() {
     prog.appendChild(fill);
     item.appendChild(prog);
     item.addEventListener('click', () => {
-      activeCat = activeCat === cat ? null : cat;
+      selectCategory(activeCat === cat ? null : cat);
       document.querySelectorAll('#catNav .nav-item').forEach(el => el.classList.remove('active'));
-      if (activeCat) item.classList.add('active');
+      (activeCat ? item : allItem).classList.add('active');
       render();
     });
     nav.appendChild(item);
